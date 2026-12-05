@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkEase // Mobile Settlement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #0e0e11;
+            --slab-bg: #ffffff;
+            --slab-dark: #121316;
+            --slab-accent: #ff5500;
+            --slab-soft-blue: #d4e0ec;
+            --text-dark: #0a0a0d;
+            --text-muted: #5e6472;
+            --color-green: #10b981;
+            --color-red: #ef4444;
+            --color-amber: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .pay-slab-card {
+            background: var(--slab-bg);
+            border-radius: 36px;
+            padding: 16px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Top Header Slab */
+        .pay-top-block {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .pay-accent-box {
+            background: var(--slab-accent);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 95px;
+            color: #000000;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            user-select: none;
+        }
+
+        .header-meta-details {
+            padding: 4px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .bullet-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .bullet-tag::before {
+            content: '•';
+            color: var(--slab-accent);
+            font-size: 14px;
+        }
+
+        .pay-title {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-dark);
+            line-height: 1.15;
+            margin: 0;
+        }
+
+        .pay-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Middle Form Module */
+        .pay-input-panel {
+            background: var(--slab-dark);
+            border-radius: 24px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #000000;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--slab-accent);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+            font-weight: 500;
+        }
+
+        .btn-lookup {
+            width: 100%;
+            background: #ffffff;
+            color: var(--text-dark);
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: -0.01em;
+            transition: all 0.15s ease;
+        }
+
+        .btn-lookup:hover {
+            background: #f1f1f1;
+            transform: translateY(-1px);
+        }
+
+        /* Bottom Details & Settlement Panel */
+        .info-box {
+            background: var(--slab-soft-blue);
+            border-radius: 24px;
+            padding: 22px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .spec-table tr {
+            border-bottom: 1px solid rgba(10, 10, 13, 0.12);
+        }
+
+        .spec-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .spec-table td {
+            padding: 9px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .spec-table td.label-col {
+            color: #3e4450;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .spec-table td.val-col {
+            color: var(--text-dark);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .hours-select-wrap {
+            margin-top: 4px;
+        }
+
+        .select-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #3e4450;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        select {
+            width: 100%;
+            background: #ffffff;
+            color: var(--text-dark);
+            border: 1px solid rgba(10, 10, 13, 0.15);
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .btn-pay {
+            width: 100%;
+            background: var(--slab-accent);
+            color: #000000;
+            border: none;
+            padding: 15px;
+            border-radius: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: -0.01em;
+            margin-top: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-pay:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .msg {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            padding: 0 4px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pay-slab-card">
+        <!-- Top Slab Header -->
+        <div class="pay-top-block">
+            <div class="pay-accent-box">৳</div>
+            <div class="header-meta-details">
+                <div class="bullet-tag">MOBILE SETTLEMENT • DIGITAL PORTAL</div>
+                <h2 class="pay-title">Parking Pay</h2>
+                <div class="pay-subtitle">RATE: 20 TAKA / HOUR</div>
+            </div>
+        </div>
+
+        <!-- Middle Search Slab -->
+        <div class="pay-input-panel">
+            <label class="field-label" for="plate-input">Vehicle Plate Identification</label>
+            <input type="text" id="plate-input" placeholder="E.G. DHA1234">
+            <button class="btn-lookup check-btn" onclick="checkStatus()">Verify Parking Status</button>
+        </div>
+
+        <!-- Settlement Spec Panel (Dynamic) -->
+        <div class="info-box" id="status-box">
+            <table class="spec-table">
+                <tbody>
+                    <tr>
+                        <td class="label-col">ENTRY TIME</td>
+                        <td class="val-col" id="entry-time">--:--:--</td>
+                    </tr>
+                    <tr>
+                        <td class="label-col">CURRENT STAY</td>
+                        <td class="val-col"><span id="stay-mins">0</span> MINS</td>
+                    </tr>
+                    <tr>
+                        <td class="label-col">ALREADY SETTLED</td>
+                        <td class="val-col"><span id="already-paid">0</span> TAKA</td>
+                    </tr>
+                    <tr>
+                        <td class="label-col" style="color: var(--color-red);">TOTAL DUE NOW</td>
+                        <td class="val-col" style="color: var(--color-red); font-size: 16px;"><span id="current-due">0</span> TAKA</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="hours-select-wrap">
+                <label class="select-label" for="hours-select">Select Stay Package / Clearance</label>
+                <select id="hours-select">
+                    <option value="0">Pay Exact Current Due Only</option>
+                    <option value="1">Pre-Pay 1 Hour (20 Taka)</option>
+                    <option value="2">Pre-Pay 2 Hours (40 Taka)</option>
+                    <option value="3">Pre-Pay 3 Hours (60 Taka)</option>
+                    <option value="5">Pre-Pay 5 Hours (100 Taka)</option>
+                </select>
+            </div>
+
+            <button class="btn-pay" onclick="makePayment()">Confirm Payment (Digital Wallet)</button>
+        </div>
+
+        <div class="msg" id="message"></div>
+    </div>
+
+    <!-- Exact Logic and Endpoint Contracts from Base System -->
+    <script>
+        async function checkStatus() {
+            const plate = document.getElementById('plate-input').value.trim().toUpperCase();
+            const msg = document.getElementById('message');
+            const box = document.getElementById('status-box');
+            msg.innerText = "";
+
+            if (!plate) {
+                msg.style.color = "var(--color-red)";
+                msg.innerText = "Please enter a license plate.";
+                return;
+            }
+
+            const res = await fetch(`/api/check_plate/${plate}`);
+            const data = await res.json();
+
+            if (data.error) {
+                box.style.display = "none";
+                msg.style.color = "var(--color-red)";
+                msg.innerText = data.error;
+            } else {
+                box.style.display = "flex";
+                document.getElementById('entry-time').innerText = data.entry_time;
+                document.getElementById('stay-mins').innerText = data.duration_mins;
+                document.getElementById('already-paid').innerText = data.paid_amount;
+                document.getElementById('current-due').innerText = data.due_now;
+            }
+        }
+
+        async function makePayment() {
+            const plate = document.getElementById('plate-input').value.trim().toUpperCase();
+            const hours = parseFloat(document.getElementById('hours-select').value);
+            const msg = document.getElementById('message');
+
+            const res = await fetch('/api/pay', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plate: plate, hours: hours })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                msg.style.color = "var(--color-green)";
+                msg.innerText = `Payment of ${data.paid} Taka Successful! Valid until ${data.valid_until}.`;
+                checkStatus();
+            } else {
+                msg.style.color = "var(--color-red)";
+                msg.innerText = data.error;
+            }
+        }
+    </script>
+</body>
+</html>
