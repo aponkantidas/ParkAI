@@ -2,98 +2,439 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Gate 2: Exit Gate</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate 2: Exit Kiosk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: #0b1120;
-            color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+        :root {
+            --bg-canvas: #0e0e11;
+            --slab-bg: #ffffff;
+            --slab-dark: #121316;
+            --slab-accent: #ff5500;
+            --slab-soft-blue: #d4e0ec;
+            --text-dark: #0a0a0d;
+            --text-muted: #5e6472;
+            --color-green: #10b981;
+            --color-red: #ef4444;
+            --color-amber: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
             margin: 0;
+            padding: 0;
         }
-        .card {
-            background: #1e293b;
-            border-radius: 16px;
-            padding: 35px;
-            width: 500px;
-            text-align: center;
-            border: 2px solid #334155;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+
+        body {
+            background-color: var(--bg-canvas);
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            -webkit-font-smoothing: antialiased;
         }
-        .plate-box {
-            background: #0f172a;
-            border: 2px solid #e2e8f0;
-            padding: 10px;
-            font-size: 26px;
-            letter-spacing: 2px;
-            font-weight: bold;
-            border-radius: 8px;
-            margin: 15px 0;
+
+        /* Outer Rounded Kiosk Slab Container */
+        .kiosk-slab-container {
+            background: var(--slab-bg);
+            border-radius: 36px;
+            padding: 16px;
+            width: 100%;
+            max-width: 1140px;
+            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.75);
+            display: grid;
+            grid-template-columns: 1fr 1.05fr;
+            gap: 16px;
+            min-height: 520px;
         }
-        .open-box {
-            background: rgba(34, 197, 94, 0.2);
-            border: 2px solid #22c55e;
-            color: #4ade80;
-            padding: 25px;
-            border-radius: 12px;
-            font-size: 24px;
-            font-weight: bold;
+
+        /* ================= LEFT SLAB ================= */
+        .left-slab {
+            background: var(--slab-dark);
+            border-radius: 26px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
         }
-        .stop-box {
-            background: rgba(239, 68, 68, 0.2);
-            border: 2px solid #ef4444;
-            color: #f87171;
-            padding: 20px;
-            border-radius: 12px;
+
+        .camera-viewport-wrap {
+            position: relative;
+            width: 100%;
+            height: 290px;
+            background: #000000;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
+
+        .camera-viewport-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: contrast(1.05);
+        }
+
+        .cam-badge-top {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(18, 19, 22, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #ffffff;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.05em;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--color-green);
+            animation: pulse-glow 1.5s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        .left-bottom-display {
+            margin-top: 20px;
+        }
+
+        .left-tag-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 4px;
+        }
+
+        .big-plate-hero {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 44px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+            color: #ffffff;
+            word-break: break-all;
+        }
+
+        /* ================= RIGHT SLAB ================= */
+        .right-slab {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .right-top-block {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .accent-icon-box {
+            background: var(--slab-dark);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 130px;
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 58px;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+
+        .header-meta-details {
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .kiosk-bullet {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .kiosk-bullet::before {
+            content: '•';
+            color: var(--slab-accent);
+            font-size: 16px;
+        }
+
+        .exit-main-heading {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-dark);
+            line-height: 1.1;
+        }
+
+        .exit-sub-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 6px;
+            letter-spacing: 0.04em;
+        }
+
+        /* Bottom Right Panel */
+        .right-bottom-panel {
+            background: var(--slab-soft-blue);
+            border-radius: 26px;
+            padding: 24px 28px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .spec-table tr {
+            border-bottom: 1px solid rgba(10, 10, 13, 0.12);
+        }
+
+        .spec-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .spec-table td {
+            padding: 10px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .spec-table td.label-col {
+            color: #3e4450;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            width: 48%;
+        }
+
+        .spec-table td.val-col {
+            color: var(--text-dark);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        /* Dynamic Status Modules */
+        .exit-status-module {
+            margin-top: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+        }
+
+        .qr-slab-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            width: 100%;
+        }
+
         .qr-placeholder {
-            margin: 15px auto;
             background: #ffffff;
-            padding: 8px;
-            border-radius: 8px;
-            width: 140px;
-            height: 140px;
+            padding: 6px;
+            border-radius: 12px;
+            width: 96px;
+            height: 96px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-placeholder img {
+            border-radius: 4px;
+            display: block;
+        }
+
+        .qr-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .due-amount-hero {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--color-red);
+            letter-spacing: -0.02em;
+        }
+
+        @media (max-width: 900px) {
+            .kiosk-slab-container {
+                grid-template-columns: 1fr;
+            }
+            .big-plate-hero {
+                font-size: 34px;
+            }
+            .camera-viewport-wrap {
+                height: 240px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h2 style="color: #cbd5e1; margin-top: 0;">Automated Exit Gate</h2>
 
-        <div id="idle-view">
-            <div style="color: #94a3b8; font-size: 24px;">Approach Exit Gate</div>
-            <p style="color: #64748b;">Scanning license plate...</p>
-        </div>
+    <div class="kiosk-slab-container">
+        <!-- ================= LEFT SLAB ================= -->
+        <div class="left-slab">
+            <div class="camera-viewport-wrap">
+                <div class="cam-badge-top">
+                    <span class="pulse-dot"></span>
+                    CAM_02 // OUTBOUND
+                </div>
+                <img src="/video_exit" alt="Outbound Optical Stream">
+            </div>
 
-        <!-- APPROVED VIEW -->
-        <div id="approved-view" style="display: none;">
-            <div class="plate-box" id="ok-plate">---</div>
-            <div class="open-box">
-                PAYMENT VERIFIED<br>
-                <span style="font-size: 18px; color: #fff;">Gate Opening... Safe Travels!</span>
+            <div class="left-bottom-display">
+                <div class="left-tag-label">DETECTED VEHICLE</div>
+                
+                <div id="idle-view">
+                    <div class="big-plate-hero" style="color: rgba(255, 255, 255, 0.45); font-size: 38px;">STANDBY...</div>
+                </div>
+
+                <div id="approved-view" style="display: none;">
+                    <div class="big-plate-hero" id="ok-plate">---</div>
+                    <!-- Base element hooks -->
+                    <div class="plate-box" style="display: none;"></div>
+                    <div class="open-box" style="display: none;"></div>
+                </div>
+
+                <div id="blocked-view" style="display: none;">
+                    <div class="big-plate-hero" id="stop-plate" style="color: #fca5a5;">---</div>
+                    <!-- Base element hooks -->
+                    <div class="stop-box" style="display: none;">
+                        <div id="stop-title"></div>
+                        <p id="stop-reason"></p>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- PAYMENT / OVERSTAY VIEW -->
-        <div id="blocked-view" style="display: none;">
-            <div class="plate-box" id="stop-plate">---</div>
-            <div class="stop-box">
-                <div id="stop-title" style="font-size: 20px; font-weight: bold;">PAYMENT REQUIRED</div>
-                <p id="stop-reason" style="color: #f1f5f9; font-size: 15px;"></p>
-                <div style="font-size: 30px; font-weight: bold; color: #facc15;" id="stop-amount">0 Taka</div>
+        <!-- ================= RIGHT SLAB ================= -->
+        <div class="right-slab">
+            <div class="right-top-block">
+                <div class="accent-icon-box" id="gate-icon-badge">out</div>
+                <div class="header-meta-details">
+                    <div class="kiosk-bullet">GATE 02 • OUTBOUND VALIDATION</div>
+                    <h1 class="exit-main-heading" id="kiosk-headline">Approach Gate</h1>
+                    <div class="exit-sub-code" id="kiosk-subcode">BARRIER CONTROLLER // ACTIVE</div>
+                </div>
             </div>
 
-            <div class="qr-placeholder">
-                <img id="qr-img" src="" alt="QR" width="140" height="140">
+            <div class="right-bottom-panel">
+                <table class="spec-table">
+                    <tbody>
+                        <tr>
+                            <td class="label-col">SYSTEM TIME</td>
+                            <td class="val-col" id="kiosk-live-clock">--:--:--</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">TOLL TARIFF</td>
+                            <td class="val-col">20 TAKA / HR</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">AUDIT STATE</td>
+                            <td class="val-col" id="kiosk-audit-state" style="color: var(--color-green);">SENSOR STANDBY</td>
+                        </tr>
+                        <tr>
+                            <td class="label-col">BARRIER STATUS</td>
+                            <td class="val-col" id="kiosk-barrier-status">CLOSED</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Idle State Default Notification -->
+                <div class="exit-status-module" id="ui-idle-card">
+                    <div>
+                        <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.08em;">INSPECTION STATUS</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 800; color: var(--text-dark); margin-top: 4px;">AWAITING VEHICLE ALIGNMENT</div>
+                    </div>
+                </div>
+
+                <!-- Approved State -->
+                <div class="exit-status-module" id="ui-approved-card" style="display: none; background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.4);">
+                    <div>
+                        <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #065f46; letter-spacing: 0.08em;">PAYMENT CONFIRMED</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 800; color: #047857; margin-top: 2px;">GATE OPENING • SAFE TRAVELS</div>
+                    </div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 800; color: #047857;">PASS ✓</div>
+                </div>
+
+                <!-- Blocked/Payment Required State -->
+                <div class="exit-status-module" id="ui-blocked-card" style="display: none;">
+                    <div class="qr-slab-card">
+                        <div class="qr-placeholder">
+                            <img id="qr-img" src="" alt="Payment QR" width="84" height="84">
+                        </div>
+                        <div class="qr-details">
+                            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--color-red); letter-spacing: 0.08em;" id="ui-stop-title">PAYMENT REQUIRED</div>
+                            <div class="due-amount-hero" id="stop-amount">0 Taka</div>
+                            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 4px;">SCAN QR OR VISIT /PAY ON PHONE</div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div style="font-size: 14px; color: #38bdf8;">Scan QR or visit <strong>/pay</strong> on your phone to clear balance</div>
         </div>
     </div>
 
+    <!-- Exact Logic and Endpoint Contracts from Base System -->
     <script>
+        function tickKioskClock() {
+            const now = new Date();
+            document.getElementById('kiosk-live-clock').innerText = now.toTimeString().split(' ')[0];
+        }
+        setInterval(tickKioskClock, 1000);
+        tickKioskClock();
+
         let lastEventKey = "";
         async function checkExit() {
             try {
@@ -101,19 +442,50 @@
                 const data = await res.json();
                 if (data && data.event_key && data.event_key !== lastEventKey) {
                     lastEventKey = data.event_key;
+                    
                     document.getElementById('idle-view').style.display = 'none';
+                    document.getElementById('ui-idle-card').style.display = 'none';
+
+                    const iconBox = document.getElementById('gate-icon-badge');
+                    const headline = document.getElementById('kiosk-headline');
+                    const auditState = document.getElementById('kiosk-audit-state');
+                    const barrierStatus = document.getElementById('kiosk-barrier-status');
 
                     if (data.status === "OPEN") {
                         document.getElementById('blocked-view').style.display = 'none';
+                        document.getElementById('ui-blocked-card').style.display = 'none';
                         document.getElementById('approved-view').style.display = 'block';
+                        document.getElementById('ui-approved-card').style.display = 'flex';
                         document.getElementById('ok-plate').innerText = data.plate;
+
+                        iconBox.style.background = "var(--color-green)";
+                        iconBox.style.color = "#ffffff";
+                        iconBox.innerText = "GO";
+                        headline.innerText = "Clear to Exit";
+                        auditState.innerText = "TOLL SETTLED";
+                        auditState.style.color = "var(--color-green)";
+                        barrierStatus.innerText = "OPENING BARRIER";
+                        barrierStatus.style.color = "var(--color-green)";
                     } else {
                         document.getElementById('approved-view').style.display = 'none';
+                        document.getElementById('ui-approved-card').style.display = 'none';
                         document.getElementById('blocked-view').style.display = 'block';
+                        document.getElementById('ui-blocked-card').style.display = 'flex';
+                        
                         document.getElementById('stop-plate').innerText = data.plate;
                         document.getElementById('stop-title').innerText = data.title;
+                        document.getElementById('ui-stop-title').innerText = data.title;
                         document.getElementById('stop-reason').innerText = data.reason;
                         document.getElementById('stop-amount').innerText = `${data.due} Taka`;
+
+                        iconBox.style.background = "var(--slab-accent)";
+                        iconBox.style.color = "#000000";
+                        iconBox.innerText = "PAY";
+                        headline.innerText = "Toll Pending";
+                        auditState.innerText = "PAYMENT REQUIRED";
+                        auditState.style.color = "var(--color-red)";
+                        barrierStatus.innerText = "BARRIER HELD";
+                        barrierStatus.style.color = "var(--color-red)";
 
                         const payUrl = `${window.location.origin}/pay`;
                         document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(payUrl)}`;
@@ -122,7 +494,19 @@
                     setTimeout(() => {
                         document.getElementById('approved-view').style.display = 'none';
                         document.getElementById('blocked-view').style.display = 'none';
+                        document.getElementById('ui-approved-card').style.display = 'none';
+                        document.getElementById('ui-blocked-card').style.display = 'none';
                         document.getElementById('idle-view').style.display = 'block';
+                        document.getElementById('ui-idle-card').style.display = 'flex';
+
+                        iconBox.style.background = "var(--slab-dark)";
+                        iconBox.style.color = "#ffffff";
+                        iconBox.innerText = "out";
+                        headline.innerText = "Approach Gate";
+                        auditState.innerText = "SENSOR STANDBY";
+                        auditState.style.color = "var(--color-green)";
+                        barrierStatus.innerText = "CLOSED";
+                        barrierStatus.style.color = "var(--text-dark)";
                     }, 8000);
                 }
             } catch (e) { console.error(e); }

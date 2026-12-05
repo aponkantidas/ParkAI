@@ -1,189 +1,860 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Admin Parking Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parking Command Terminal</title>
+    <!-- Geist & Geist Mono Typeface -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link href="https://cdn.jsdelivr.net/npm/geist@1.3.0/dist/fonts/geist-sans/style.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/geist@1.3.0/dist/fonts/geist-mono/style.css" rel="stylesheet">
     <style>
-        body {
-            background-color: #0b1120;
-            color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        :root {
+            /* Palette from Reference Card */
+            --c-lime: #C7FF2E;
+            --c-black: #0A0A0A;
+            --c-white: #F7F7F1;
+            --c-slate: #6F7780;
+            --c-mist: #C9D0D6;
+
+            /* Surface System */
+            --bg-outer: #050505;
+            --bezel-color: #C7FF2E;
+            --text-dark: #0A0A0A;
+            --text-light: #F7F7F1;
+            --text-muted: #8E929D;
+
+            /* Typography */
+            --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Geist Mono', monospace;
+
+            /* Geometry */
+            --bezel-radius: 36px;
+            --slab-radius: 18px;
+            --inner-radius: 12px;
+            --pill-radius: 9999px;
+            --bezel-gap: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
             margin: 0;
-            padding: 25px;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
-        h1 {
-            text-align: center;
-            color: #38bdf8;
-            margin-bottom: 20px;
-        }
-        .floors-wrapper {
+
+        body {
+            background-color: var(--bg-outer);
+            color: var(--text-dark);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            padding: 40px 20px;
             display: flex;
             justify-content: center;
-            gap: 25px;
-            flex-wrap: wrap;
-            max-width: 1020px;
-            margin: 0 auto 25px auto;
+            align-items: center;
+            -webkit-font-smoothing: antialiased;
         }
-        .floor-group {
-            background: #131c31;
-            border: 1px solid #334155;
-            border-radius: 12px;
-            padding: 15px 20px;
-            text-align: center;
-        }
-        .floor-label {
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #94a3b8;
-            margin-bottom: 12px;
-            font-weight: bold;
-        }
-        .slots-bar {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .slot-card {
-            background: #1e293b;
-            border: 2px solid #22c55e;
-            border-radius: 10px;
-            padding: 12px 18px;
-            text-align: center;
-            min-width: 115px;
-        }
-        .slot-card.occupied {
-            border-color: #ef4444;
-            background: rgba(239, 68, 68, 0.15);
-        }
-        .slot-title { font-size: 13px; color: #94a3b8; font-weight: bold; }
-        .slot-state { font-size: 16px; font-weight: bold; margin-top: 4px; color: #4ade80; }
-        .slot-card.occupied .slot-state { color: #f87171; }
-        .cams-container {
-            display: flex;
-            justify-content: center;
-            gap: 25px;
-            flex-wrap: wrap;
-            margin-bottom: 35px;
-        }
-        .cam-box {
-            background: #1e293b;
-            border: 2px solid #334155;
-            border-radius: 12px;
-            padding: 15px;
-            text-align: center;
-            width: 480px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-        }
-        .cam-box h3 { margin-top: 0; color: #e2e8f0; }
-        .cam-box img {
+
+        /* Outer Device / Bezel Wrapper with Lime Accent */
+        .device-bezel {
             width: 100%;
-            height: 320px;
-            object-fit: cover;
-            border-radius: 8px;
-            background: #0f172a;
+            max-width: 1140px;
+            background: #111315;
+            border: 2px solid var(--bezel-color);
+            border-radius: var(--bezel-radius);
+            padding: 10px;
+            box-shadow: 0 0 0 1px rgba(199, 255, 46, 0.25), 0 25px 60px rgba(0, 0, 0, 0.85);
         }
-        .table-container {
-            max-width: 1020px;
-            margin: 0 auto;
-            background: #1e293b;
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid #334155;
+
+        /* Inner Collage Container (Tight 8px Gap) */
+        .collage-frame {
+            display: flex;
+            flex-direction: column;
+            gap: var(--bezel-gap);
+        }
+
+        .slab {
+            border-radius: var(--slab-radius);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ==================== ROW 1: HEADER (OFF-WHITE) ==================== */
+        .slab-top {
+            background: var(--c-white);
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            color: var(--c-black);
+        }
+
+        .header-title p {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--c-slate);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .header-metrics {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .header-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .header-stat .stat-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--c-slate);
+            letter-spacing: 0.05em;
+        }
+
+        .header-stat .stat-val {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--c-black);
+        }
+
+        .sys-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--c-black);
+            border-radius: var(--pill-radius);
+            padding: 6px 14px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            color: var(--c-lime);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .sys-badge::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--c-lime);
+            box-shadow: 0 0 8px var(--c-lime);
+        }
+
+        /* ==================== ROW 2: COLLAGE ==================== */
+        .collage-row-2 {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: var(--bezel-gap);
+        }
+
+        .left-stack {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: var(--bezel-gap);
+        }
+
+        /* Mini Slab 1: Deep Pitch Black with Lime typography */
+        .mini-slab-black {
+            background: var(--c-black);
+            color: var(--c-white);
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .mini-label-light {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--c-mist);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mini-val-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin: 4px 0;
+        }
+
+        .mini-val {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            line-height: 1;
+            color: var(--c-lime);
+        }
+
+        .mini-sub-light {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--c-mist);
+        }
+
+        /* Mini Slab 2: Mist Grey with Black Typography */
+        .mini-slab-mist {
+            background: var(--c-mist);
+            color: var(--c-black);
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .mini-label-dark {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--c-slate);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(0, 0, 0, 0.12);
+            border-radius: var(--pill-radius);
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--c-black);
+            border-radius: var(--pill-radius);
+            transition: width 0.35s ease;
+        }
+
+        /* Right Slab: Slate Matrix (#6F7780) with Crisp White Markings */
+        .slab-slots {
+            background: var(--c-slate);
+            color: var(--c-white);
+            padding: 22px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .slots-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .slots-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--c-white);
+        }
+
+        .pill-badge-black {
+            background: var(--c-black);
+            color: var(--c-lime);
+            padding: 4px 12px;
+            border-radius: var(--pill-radius);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .parking-lane-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .floor-lane-title {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--c-mist);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .slots-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        /* Second Floor: Bays 5 & 6 Centered Under Bays 2 & 3 */
+        .slots-row-2f {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .slot-col-2 { grid-column: 2; }
+        .slot-col-3 { grid-column: 3; }
+
+        /* Minimal Road Paint Stalls: [ U U U U ] */
+        .slot-card {
+            border-top: 2px solid rgba(255, 255, 255, 0.45);
+            border-left: 2px solid rgba(255, 255, 255, 0.45);
+            border-right: 2px solid rgba(255, 255, 255, 0.45);
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.2);
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+            padding: 12px 8px 10px;
+            height: 86px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            transition: all 0.25s ease;
+        }
+
+        .slot-number {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--c-mist);
+            font-weight: 700;
+        }
+
+        .slot-symbol {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .slot-state {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+            color: var(--c-white);
+            text-transform: uppercase;
+        }
+
+        /* Occupied State transforms into solid Lime Accent block */
+        .slot-card.occupied {
+            border-top-color: var(--c-lime);
+            border-left-color: var(--c-lime);
+            border-right-color: var(--c-lime);
+            background: var(--c-lime);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+
+        .slot-card.occupied .slot-number { color: var(--c-black); }
+        .slot-card.occupied .slot-symbol { color: var(--c-black); }
+        .slot-card.occupied .slot-state { color: var(--c-black); }
+
+        .road-divider {
+            height: 1px;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.3) 0px,
+                rgba(255, 255, 255, 0.3) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            margin: 2px 0;
+        }
+
+        /* ==================== ROW 3: FEEDS WITH ON-SCREEN HUD OVERLAYS ==================== */
+        .collage-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--bezel-gap);
+        }
+
+        .slab-feed {
+            background: var(--c-black);
+            padding: 0;
+            position: relative;
+            min-height: 250px;
+        }
+
+        .cam-media {
+            width: 100%;
+            height: 100%;
+            min-height: 250px;
+            object-fit: cover;
+            display: block;
+            background: #000;
+        }
+
+        /* On-Feed Top Info Overlay (Glassmorphic Strip) */
+        .feed-hud-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .feed-title-badge {
+            background: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--c-white);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 12px;
+            border-radius: var(--pill-radius);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .feed-live-pill {
+            background: var(--c-lime);
+            color: var(--c-black);
+            padding: 4px 10px;
+            border-radius: var(--pill-radius);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* On-Feed Bottom Telemetry Bar */
+        .feed-hud-bottom {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            background: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--pill-radius);
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--c-mist);
+            pointer-events: none;
+        }
+
+        .feed-hud-bottom span:last-child {
+            color: var(--c-lime);
+            font-weight: 700;
+        }
+
+        /* ==================== ROW 4: DEEP BLACK ACTIVITY LOG SLAB ==================== */
+        .slab-bottom-black {
+            background: var(--c-black);
+            color: var(--c-white);
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .table-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-title-group h2 {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .table-title-group p {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--c-slate);
+            margin-top: 2px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #17181C;
+            padding: 3px;
+            border-radius: var(--pill-radius);
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            color: var(--c-mist);
+            padding: 5px 12px;
+            border-radius: var(--pill-radius);
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--c-lime);
+            color: var(--c-black);
+        }
+
+        .search-box {
+            background: #17181C;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--pill-radius);
+            padding: 7px 14px;
+            color: var(--c-white);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.04em;
+            outline: none;
+            width: 200px;
+        }
+
+        .search-box:focus {
+            border-color: var(--c-lime);
+        }
+
+        .table-wrap {
             overflow-x: auto;
         }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 12px 15px; border-bottom: 1px solid #334155; }
-        th { background-color: #0f172a; color: #38bdf8; font-size: 14px; text-transform: uppercase; }
-        tr:hover { background-color: #263349; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--c-slate);
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        td {
+            padding: 12px 12px;
+            font-size: 12px;
+            color: var(--c-mist);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .plate-pill {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--c-black);
+            background: var(--c-white);
+            padding: 3px 8px;
+            border-radius: var(--pill-radius);
+            display: inline-block;
+        }
+
         .badge-active {
-            background: rgba(56, 189, 248, 0.2);
-            color: #38bdf8;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 12px;
+            display: inline-flex;
+            background: var(--c-lime);
+            color: var(--c-black);
+            padding: 2px 8px;
+            border-radius: var(--pill-radius);
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 9px;
         }
+
         .badge-completed {
-            background: rgba(34, 197, 94, 0.2);
-            color: #4ade80;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 12px;
+            display: inline-flex;
+            background: #252830;
+            color: var(--c-mist);
+            padding: 2px 8px;
+            border-radius: var(--pill-radius);
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 9px;
         }
+
         .btn-delete {
-            background: #ef4444;
-            color: #ffffff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
+            background: transparent;
+            color: #FF5A5A;
+            border: 1px solid rgba(255, 90, 90, 0.35);
+            padding: 3px 10px;
+            border-radius: var(--pill-radius);
             cursor: pointer;
-            font-weight: bold;
-            font-size: 13px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            transition: all 0.2s ease;
         }
-        .btn-delete:hover { background: #dc2626; }
+
+        .btn-delete:hover {
+            background: #FF5A5A;
+            color: var(--c-black);
+            border-color: #FF5A5A;
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 12px; }
+            .device-bezel { padding: 6px; border-radius: 24px; }
+            .collage-row-2 { grid-template-columns: 1fr; }
+            .collage-row-3 { grid-template-columns: 1fr; }
+            .slots-row, .slots-row-2f { grid-template-columns: repeat(2, 1fr); }
+            .slot-col-2, .slot-col-3 { grid-column: auto; }
+        }
     </style>
 </head>
 <body>
 
-    <h1>Automated Parking Management System</h1>
-
-    <div class="floors-wrapper">
-        <div class="floor-group">
-            <div class="floor-label">Ground Floor</div>
-            <div class="slots-bar">
-                <div class="slot-card" id="slot-0"><div class="slot-title">SLOT 1</div><div class="slot-state">EMPTY</div></div>
-                <div class="slot-card" id="slot-1"><div class="slot-title">SLOT 2</div><div class="slot-state">EMPTY</div></div>
-                <div class="slot-card" id="slot-2"><div class="slot-title">SLOT 3</div><div class="slot-state">EMPTY</div></div>
-                <div class="slot-card" id="slot-3"><div class="slot-title">SLOT 4</div><div class="slot-state">EMPTY</div></div>
+    <!-- Outer Smartphone Bezel Frame in Lime Green -->
+    <div class="device-bezel">
+        <div class="collage-frame">
+            
+            <!-- ROW 1: TOP SLAB (OFF-WHITE #F7F7F1) -->
+            <div class="slab slab-top">
+                <div class="header-title">
+                    <h1>Parking Terminal</h1>
+                    <p>Autonomous Node & Optical Telemetry</p>
+                </div>
+                <div class="header-metrics">
+                    <div class="header-stat">
+                        <span class="stat-label">Local Time</span>
+                        <span class="stat-val" id="live-clock">--:--:--</span>
+                    </div>
+                    <div class="header-stat">
+                        <span class="stat-label">Avg Dwell</span>
+                        <span class="stat-val" id="kpi-avg-dwell">0 min</span>
+                    </div>
+                    <div class="sys-badge">Terminal Active</div>
+                </div>
             </div>
-        </div>
 
-        <div class="floor-group">
-            <div class="floor-label" style="color: #38bdf8;">Second Floor</div>
-            <div class="slots-bar">
-                <div class="slot-card" id="slot-4"><div class="slot-title">SLOT 5</div><div class="slot-state">EMPTY</div></div>
-                <div class="slot-card" id="slot-5"><div class="slot-title">SLOT 6</div><div class="slot-state">EMPTY</div></div>
+            <!-- ROW 2: COLLAGE (LEFT 2 STACKED + RIGHT SLATE MATRIX) -->
+            <div class="collage-row-2">
+                
+                <!-- Left Stack: 1 Black + 1 Mist Grey -->
+                <div class="left-stack">
+                    <!-- Deep Black Slab with Lime Text -->
+                    <div class="slab mini-slab-black">
+                        <div class="mini-label-light">
+                            <span>Total Revenue</span>
+                            <span style="color: var(--c-lime); font-weight: 700;">BDT</span>
+                        </div>
+                        <div class="mini-val-wrap">
+                            <span class="mini-val" id="kpi-revenue">0</span>
+                            <span style="font-family: var(--font-mono); font-size: 15px; color: var(--c-mist);">৳</span>
+                        </div>
+                        <div class="mini-sub-light" id="kpi-avg-fee">Avg 0 ৳ / vehicle</div>
+                    </div>
+
+                    <!-- Mist Grey Slab (#C9D0D6) -->
+                    <div class="slab mini-slab-mist">
+                        <div class="mini-label-dark">
+                            <span>Capacity Load</span>
+                            <span id="kpi-occupancy-pill" style="font-weight: 700; color: var(--c-black);">0%</span>
+                        </div>
+                        <div class="mini-val-wrap">
+                            <span class="mini-val" style="color: var(--c-black);" id="kpi-occupied-bays">0</span>
+                            <span style="font-family: var(--font-mono); font-size: 14px; color: var(--c-slate);">/ 6 Bays</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="occupancy-progress"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Slab: Slate Matrix (#6F7780) with Centered Stalls 5 & 6 -->
+                <div class="slab slab-slots">
+                    <div class="slots-header">
+                        <span class="slots-header-title">Bay Allocation Grid</span>
+                        <span class="pill-badge-black" id="slots-overall-free">6 Available</span>
+                    </div>
+
+                    <div class="parking-lane-wrap">
+                        <!-- Ground Floor Bays (1 - 4) -->
+                        <div>
+                            <div class="floor-lane-title">
+                                <span>Ground Floor • Level 0</span>
+                                <span id="floor-0-badge">4 Free</span>
+                            </div>
+                            <div class="slots-row">
+                                <div class="slot-card" id="slot-0">
+                                    <span class="slot-number">01</span>
+                                    <span class="slot-symbol">⏷</span>
+                                    <span class="slot-state">Empty</span>
+                                </div>
+                                <div class="slot-card" id="slot-1">
+                                    <span class="slot-number">02</span>
+                                    <span class="slot-symbol">⏷</span>
+                                    <span class="slot-state">Empty</span>
+                                </div>
+                                <div class="slot-card" id="slot-2">
+                                    <span class="slot-number">03</span>
+                                    <span class="slot-symbol">⏷</span>
+                                    <span class="slot-state">Empty</span>
+                                </div>
+                                <div class="slot-card" id="slot-3">
+                                    <span class="slot-number">04</span>
+                                    <span class="slot-symbol">⏷</span>
+                                    <span class="slot-state">Empty</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Driving lane dash -->
+                        <div class="road-divider"></div>
+
+                        <!-- Second Floor Bays (5 & 6 centered under 2 & 3) -->
+                        <div>
+                            <div class="floor-lane-title">
+                                <span>Second Floor • Level 1</span>
+                                <span id="floor-1-badge">2 Free</span>
+                            </div>
+                            <div class="slots-row-2f">
+                                <div class="slot-card slot-col-2" id="slot-4">
+                                    <span class="slot-number">05</span>
+                                    <span class="slot-symbol">⏷</span>
+                                    <span class="slot-state">Empty</span>
+                                </div>
+                                <div class="slot-card slot-col-3" id="slot-5">
+                                    <span class="slot-number">06</span>
+                                    <span class="slot-symbol">⏷</span>
+                                    <span class="slot-state">Empty</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
+
+            <!-- ROW 3: FEEDS WITH ON-SCREEN HUD OVERLAYS -->
+            <div class="collage-row-3">
+                <div class="slab slab-feed">
+                    <img class="cam-media" src="/video_entry" alt="Entry Stream">
+                    <div class="feed-hud-top">
+                        <div class="feed-title-badge">Gate 1 • Entry Camera</div>
+                        <div class="feed-live-pill">Live 30 FPS</div>
+                    </div>
+                    <div class="feed-hud-bottom">
+                        <span>NODE // CAM_01</span>
+                        <span>OPTICAL OCR ACTIVE</span>
+                    </div>
+                </div>
+
+                <div class="slab slab-feed">
+                    <img class="cam-media" src="/video_exit" alt="Exit Stream">
+                    <div class="feed-hud-top">
+                        <div class="feed-title-badge">Gate 2 • Exit Camera</div>
+                        <div class="feed-live-pill">Live 30 FPS</div>
+                    </div>
+                    <div class="feed-hud-bottom">
+                        <span>NODE // CAM_02</span>
+                        <span>AUTO TOLL ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 4: DEEP BLACK ACTIVITY LOG SLAB -->
+            <div class="slab slab-bottom-black">
+                <div class="table-controls">
+                    <div class="table-title-group">
+                        <h2>Recent Parking Logs</h2>
+                        <p>Live Event Records & Telemetry Ledger</p>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <div class="filter-group">
+                            <button class="filter-btn active" onclick="setFilter('ALL', this)">All</button>
+                            <button class="filter-btn" onclick="setFilter('ACTIVE', this)">Active</button>
+                            <button class="filter-btn" onclick="setFilter('COMPLETED', this)">Completed</button>
+                        </div>
+                        <input type="text" class="search-box" id="search-plate" placeholder="Filter plate..." oninput="renderRecords()">
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>License Plate</th>
+                                <th>Entry Time</th>
+                                <th>Exit Time</th>
+                                <th>Duration</th>
+                                <th>Paid (BDT)</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
     </div>
 
-    <div class="cams-container">
-        <div class="cam-box">
-            <h3>Gate 1: Entry Camera</h3>
-            <img src="/video_entry" alt="Entry Camera Stream">
-        </div>
-        <div class="cam-box">
-            <h3>Gate 2: Exit Camera</h3>
-            <img src="/video_exit" alt="Exit Camera Stream">
-        </div>
-    </div>
-
-    <div class="table-container">
-        <h3 style="margin-top: 0; color: #cbd5e1;">Recent Parking Logs</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Plate Number</th>
-                    <th>Entry Time</th>
-                    <th>Exit Time</th>
-                    <th>Duration (Min)</th>
-                    <th>Paid (Taka)</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="records-body"></tbody>
-        </table>
-    </div>
-
+    <!-- Polling Engine -->
     <script>
+        let cachedRows = [];
+        let activeFilter = 'ALL';
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toTimeString().split(' ')[0];
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
         function formatTime(ts) {
             if (!ts) return "-";
             return ts.split("T")[1]?.split(".")[0] || ts;
+        }
+
+        function setFilter(filter, el) {
+            activeFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            renderRecords();
         }
 
         async function fetchSlots() {
@@ -191,18 +862,38 @@
                 const res = await fetch('/api/slots');
                 const data = await res.json();
                 if (data.slots) {
+                    let occupiedCount = 0;
                     data.slots.forEach((val, idx) => {
                         const card = document.getElementById(`slot-${idx}`);
                         if (!card) return;
                         const stateEl = card.querySelector('.slot-state');
+                        const symEl = card.querySelector('.slot-symbol');
+
                         if (val === 1) {
+                            occupiedCount++;
                             card.classList.add('occupied');
-                            stateEl.innerText = 'OCCUPIED';
+                            stateEl.innerText = 'PARKED';
+                            symEl.innerText = '■';
                         } else {
                             card.classList.remove('occupied');
                             stateEl.innerText = 'EMPTY';
+                            symEl.innerText = '⏷';
                         }
                     });
+
+                    const totalSlots = data.slots.length;
+                    const freeCount = totalSlots - occupiedCount;
+                    const pct = totalSlots > 0 ? Math.round((occupiedCount / totalSlots) * 100) : 0;
+                    
+                    document.getElementById('kpi-occupied-bays').innerText = occupiedCount;
+                    document.getElementById('kpi-occupancy-pill').innerText = `${pct}%`;
+                    document.getElementById('occupancy-progress').style.width = `${pct}%`;
+                    document.getElementById('slots-overall-free').innerText = `${freeCount} Available`;
+
+                    const gOccupied = data.slots.slice(0, 4).filter(s => s === 1).length;
+                    const f2Occupied = data.slots.slice(4, 6).filter(s => s === 1).length;
+                    document.getElementById('floor-0-badge').innerText = `${4 - gOccupied} Free`;
+                    document.getElementById('floor-1-badge').innerText = `${2 - f2Occupied} Free`;
                 }
             } catch (e) { console.error("Error fetching slots:", e); }
         }
@@ -210,34 +901,70 @@
         async function fetchRecords() {
             try {
                 const res = await fetch('/api/records');
-                const rows = await res.json();
-                const tbody = document.getElementById('records-body');
-                tbody.innerHTML = "";
-
-                rows.forEach(row => {
-                    const [id, plate, entry, exit, duration, paid, status] = row;
-                    const badgeClass = status === 'ACTIVE' ? 'badge-active' : 'badge-completed';
-
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td>#${id}</td>
-                        <td style="font-weight: bold; color: #f8fafc;">${plate}</td>
-                        <td>${formatTime(entry)}</td>
-                        <td>${formatTime(exit)}</td>
-                        <td>${duration !== null ? duration : '-'}</td>
-                        <td style="color: #4ade80; font-weight: bold;">${paid} Taka</td>
-                        <td><span class="${badgeClass}">${status}</span></td>
-                        <td>
-                            <button class="btn-delete" onclick="deleteRecord(${id})">Delete</button>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
+                cachedRows = await res.json();
+                computeAnalytics(cachedRows);
+                renderRecords();
             } catch (e) { console.error("Error fetching records:", e); }
         }
 
+        function computeAnalytics(rows) {
+            let totalRevenue = 0;
+            let completedSessions = 0;
+            let totalDuration = 0;
+
+            rows.forEach(r => {
+                const [, , , , duration, paid, status] = r;
+                if (status === 'COMPLETED') {
+                    completedSessions++;
+                    totalRevenue += Number(paid) || 0;
+                    if (duration !== null) totalDuration += Number(duration);
+                }
+            });
+
+            const avgFee = completedSessions > 0 ? Math.round(totalRevenue / completedSessions) : 0;
+            const avgDwell = completedSessions > 0 ? Math.round(totalDuration / completedSessions) : 0;
+
+            document.getElementById('kpi-revenue').innerText = totalRevenue;
+            document.getElementById('kpi-avg-fee').innerText = `Avg ${avgFee} ৳ / vehicle`;
+            document.getElementById('kpi-avg-dwell').innerText = `${avgDwell} min`;
+        }
+
+        function renderRecords() {
+            const tbody = document.getElementById('records-body');
+            const search = document.getElementById('search-plate').value.trim().toUpperCase();
+            tbody.innerHTML = "";
+
+            const filtered = cachedRows.filter(row => {
+                const [, plate, , , , , status] = row;
+                const matchesFilter = activeFilter === 'ALL' || status === activeFilter;
+                const matchesSearch = !search || (plate && plate.toUpperCase().includes(search));
+                return matchesFilter && matchesSearch;
+            });
+
+            filtered.forEach(row => {
+                const [id, plate, entry, exit, duration, paid, status] = row;
+                const badgeClass = status === 'ACTIVE' ? 'badge-active' : 'badge-completed';
+                const displayStatus = status === 'ACTIVE' ? 'Active' : 'Completed';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family: var(--font-mono); font-size: 11px; color: var(--c-slate);">#${id}</td>
+                    <td><span class="plate-pill">${plate}</span></td>
+                    <td style="font-family: var(--font-mono); font-size: 12px;">${formatTime(entry)}</td>
+                    <td style="font-family: var(--font-mono); font-size: 12px;">${formatTime(exit)}</td>
+                    <td style="font-family: var(--font-mono); font-size: 12px;">${duration !== null ? duration + 'm' : '-'}</td>
+                    <td style="font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--c-white);">${paid} ৳</td>
+                    <td><span class="${badgeClass}">${displayStatus}</span></td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteRecord(${id})">Dismiss</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
         async function deleteRecord(id) {
-            if (!confirm(`Are you sure you want to delete parking record #${id}?`)) return;
+            if (!confirm(`Delete parking log entry #${id}?`)) return;
             try {
                 const res = await fetch(`/api/delete/${id}`, { method: 'DELETE' });
                 const data = await res.json();
